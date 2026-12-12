@@ -207,7 +207,7 @@ form.addEventListener('submit', async event => {
 form.elements['contact'].value = savedProfile.contact_name || '';
 form.elements['phone'].value = savedProfile.contact_phone || '';
 form.elements['allergies'].value = savedProfile.allergies || '';
-
+await loadPublicProfile();
     status.textContent = 'Profile saved successfully.';
     status.className = '';
 
