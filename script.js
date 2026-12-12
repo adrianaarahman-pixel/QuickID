@@ -17,6 +17,25 @@ function switchTab(tab, scroll = false) {
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{location.hash=button.dataset.tab;}));
 window.addEventListener('hashchange',()=>{if(location.hash !== '#how-it-works') switchTab(location.hash.slice(1));});
 switchTab(location.hash.slice(1));
+async function loadPublicProfile() {
+  const params = new URLSearchParams(window.location.search);
+  const publicId = params.get('id');
+
+  if (!publicId) return;
+
+  const { data, error } = await window.quickIdSupabase
+    .rpc('get_public_emergency_profile', {
+      profile_uuid: publicId
+    });
+
+  if (error || !data || data.length === 0) {
+    document.querySelector('#display-name').textContent =
+      'Profile unavailable';
+    return;
+  }
+
+  render(data[0]);
+}
 function render(profile) {
   document.querySelector('#display-name').textContent = profile.display_name || 'Profile holder';
 
@@ -87,6 +106,7 @@ const { data, error } = await window.quickIdSupabase
 
 loadProfile();
 
+loadPublicProfile();
 form.addEventListener('submit', async event => {
   event.preventDefault();
 
