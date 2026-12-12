@@ -21,35 +21,45 @@ async function loadPublicProfile() {
   const params = new URLSearchParams(window.location.search);
   const publicId = params.get('id');
 
+  function showUnavailable() {
+    document.querySelector('#display-name').textContent = 'Profile unavailable';
+    document.querySelector('#display-allergies').textContent = 'Not available';
+    document.querySelector('#display-phone').textContent = 'Not available';
+    document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
+    document.querySelector('#btn-call-1').removeAttribute('href');
+    document.querySelector('#initials').textContent = '—';
+    document.querySelector('#profile-state').textContent = 'Private profile';
+  }
+
   if (!publicId) {
-  document.querySelector('#display-name').textContent = 'Profile unavailable';
-  document.querySelector('#display-allergies').textContent = 'Not available';
-  document.querySelector('#display-phone').textContent = 'Not available';
-  document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
-  document.querySelector('#btn-call-1').removeAttribute('href');
-  document.querySelector('#initials').textContent = '—';
-  document.querySelector('#profile-state').textContent = 'Private profile';
-  return;
-}
+    showUnavailable();
+    return;
+  }
 
-  const { data, error } = await window.quickIdSupabase
-    .rpc('get_public_emergency_profile', {
-      profile_uuid: publicId
-    });
+  try {
+    const { data, error } = await window.quickIdSupabase
+      .rpc('get_public_emergency_profile', {
+        profile_uuid: publicId
+      });
 
-if (error || !data || data.length === 0) {
-  document.querySelector('#display-name').textContent = 'Profile unavailable';
-  document.querySelector('#display-allergies').textContent = 'Not available';
-  document.querySelector('#display-phone').textContent = 'Not available';
-  document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
-  document.querySelector('#btn-call-1').removeAttribute('href');
-  document.querySelector('#initials').textContent = '—';
-  document.querySelector('#profile-state').textContent = 'Private profile';
-  return;
-}
-  render(data[0]);
-}
-function render(profile) {
+    if (error) {
+      console.error('Public profile error:', error);
+      showUnavailable();
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      showUnavailable();
+      return;
+    }
+
+    render(data[0]);
+
+  } catch (error) {
+    console.error('Profile loading error:', error);
+    showUnavailable();
+  }
+}function render(profile) {
   document.querySelector('#display-name').textContent = profile.display_name || 'Profile holder';
 
   document.querySelector('#display-allergies').textContent =
