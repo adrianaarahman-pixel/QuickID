@@ -1,7 +1,7 @@
 const SUPABASE_URL = 'https://yqkoncnbbwzldhazhpin.supabase.co';
 
 // IMPORTANT: Replace this placeholder with your existing publishable key.
-const SUPABASE_KEY = 'PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE';
+const SUPABASE_KEY = 'sb_publishable_11p6-ziDdXZ2M7tNm9sMdQ_tj-Nnldf';
 
 window.quickIdSupabase = window.supabase.createClient(
   SUPABASE_URL,
