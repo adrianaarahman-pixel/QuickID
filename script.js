@@ -148,7 +148,7 @@ form.addEventListener('submit', async event => {
       contact_name: formData.get('contact'),
       contact_phone: formData.get('phone'),
       allergies: formData.get('allergies') || '',
-      is_public: false
+      is_public: formData.get('is_public') === 'on'
     };
 
     let saveResult;
