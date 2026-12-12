@@ -21,19 +21,32 @@ async function loadPublicProfile() {
   const params = new URLSearchParams(window.location.search);
   const publicId = params.get('id');
 
-  if (!publicId) return;
+  if (!publicId) {
+  document.querySelector('#display-name').textContent = 'Profile unavailable';
+  document.querySelector('#display-allergies').textContent = 'Not available';
+  document.querySelector('#display-phone').textContent = 'Not available';
+  document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
+  document.querySelector('#btn-call-1').removeAttribute('href');
+  document.querySelector('#initials').textContent = '—';
+  document.querySelector('#profile-state').textContent = 'Private profile';
+  return;
+}
 
   const { data, error } = await window.quickIdSupabase
     .rpc('get_public_emergency_profile', {
       profile_uuid: publicId
     });
 
-  if (error || !data || data.length === 0) {
-    document.querySelector('#display-name').textContent =
-      'Profile unavailable';
-    return;
-  }
-
+if (error || !data || data.length === 0) {
+  document.querySelector('#display-name').textContent = 'Profile unavailable';
+  document.querySelector('#display-allergies').textContent = 'Not available';
+  document.querySelector('#display-phone').textContent = 'Not available';
+  document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
+  document.querySelector('#btn-call-1').removeAttribute('href');
+  document.querySelector('#initials').textContent = '—';
+  document.querySelector('#profile-state').textContent = 'Private profile';
+  return;
+}
   render(data[0]);
 }
 function render(profile) {
@@ -87,11 +100,15 @@ const { data, error } = await window.quickIdSupabase
 
     if (error) throw error;
 
-    if (data) {
-      render(data);
-      profileReady = true;
-      status.textContent = 'Your saved profile has been loaded.';
-    } else {
+if (data) {
+  form.elements['name'].value = data.display_name || '';
+  form.elements['contact'].value = data.contact_name || '';
+  form.elements['phone'].value = data.contact_phone || '';
+  form.elements['allergies'].value = data.allergies || '';
+
+  profileReady = true;
+  status.textContent = 'Your saved profile has been loaded.';
+} else {
       profileReady = true;
       status.textContent = 'No profile saved yet. Complete the form to create one.';
     }
@@ -176,7 +193,10 @@ form.addEventListener('submit', async event => {
 
     if (reloadError) throw reloadError;
 
-    render(savedProfile);
+    form.elements['name'].value = savedProfile.display_name || '';
+form.elements['contact'].value = savedProfile.contact_name || '';
+form.elements['phone'].value = savedProfile.contact_phone || '';
+form.elements['allergies'].value = savedProfile.allergies || '';
 
     status.textContent = 'Profile saved successfully.';
     status.className = '';
