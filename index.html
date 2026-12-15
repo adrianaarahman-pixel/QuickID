@@ -1,57 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#125c50"><meta name="description" content="Quick-ID puts essential emergency information within reach. View your profile, manage your details and explore NFC wearables."><title>Quick-ID — A little tap. A vital connection.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js" defer></script></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b4a">
+  <meta name="description" content="Quick-ID keeps essential emergency information within reach.">
+  <title>Quick-ID | Emergency Profile</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
+</head>
+
 <body>
-<header class="header"><a class="brand" href="#responder" aria-label="Quick-ID home"><span class="brand-icon">+</span>Quick<span class="brand-light">-ID</span><span class="brand-dot"></span></a><span class="header-label">CONNECTED TO CARE</span><a class="help-link" href="#how-it-works">How it works <span>↗</span></a></header>
+
+<header class="header">
+  <a class="brand" href="#student" aria-label="Quick-ID home">
+    <span class="brand-icon">+</span>
+    Quick<span class="brand-light">-ID</span>
+  </a>
+  <span class="header-label">EMERGENCY INFORMATION SYSTEM</span>
+  <a class="help-link" href="#how-it-works">How it works ↗</a>
+</header>
+
 <main>
-<section class="intro"><div><div class="eyebrow"><span></span> EVERY SECOND MATTERS</div><h1>A little tap.<br>A <em>vital</em> connection.</h1><p>Essential information. The right people.<br>Right there when you need them most.</p></div><div class="intro-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="id-tag"><span class="tag-hole"></span><span class="tag-cross">+</span><b>Quick-ID</b><span class="tag-nfc">)))</span><small>TAP FOR EMERGENCY INFO</small></div><span class="art-note">Small enough to wear.<br>Ready when it matters.</span><span class="art-spark">✳</span></div></section>
-<nav class="tabs" aria-label="Quick-ID views"><button class="tab active" data-tab="responder" aria-current="page"><span>✚</span> Responder view</button><button class="tab" data-tab="student"><span>♙</span> Student portal</button><button class="tab" data-tab="hardware"><span>◉</span> NFC simulator</button><span class="tabs-note"><i></i> Designed for peace of mind</span></nav>
-<section id="responder-view" class="view"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS / 01</span><h2>Emergency overview</h2></div><span class="public-badge"><span>◎</span> Public responder view</span></div><div class="dashboard"><article class="profile-card"><div class="card-top"><span class="mini-label">EMERGENCY PROFILE</span><span class="demo-pill" id="profile-state">Sample profile</span></div><div class="person"><div class="avatar" id="initials">NA</div><div><h3 id="display-name">Nur Adriana<br>Abdulrahman</h3><p>STUDENT · UPNM</p></div></div><div class="medical-grid">
-    <div class="allergy-box">
-        <span class="mini-label">△ &nbsp; ALLERGY ALERT</span>
-        <strong id="display-allergies">None</strong>
-        <small>Check before treatment</small>
+
+<!-- RESPONDER VIEW -->
+<section id="responder-view" class="view responder-page">
+
+  <div class="responder-header">
+    <div>
+      <span class="eyebrow">QUICK-ID / EMERGENCY ACCESS</span>
+      <h1>Emergency <em>profile</em></h1>
+      <p>Essential information to help responders assist the profile holder.</p>
     </div>
-</div>
-<div class="profile-foot">
-    <span>ⓘ</span>
-    <p>Information provided by the profile holder.<br>
-    Always confirm details where possible.</p>
-</div></article><aside class="contacts-card"><span class="eyebrow">REACH THE RIGHT PEOPLE</span><h3>Help is a call away.</h3><p>Connect with an emergency contact<br>or campus security directly.</p><a class="call-card primary" id="btn-call-1" href="tel:+60124542805"><span class="phone-icon">↗</span><span><small>PRIMARY EMERGENCY CONTACT</small><b id="contact-label">Call primary contact</b><span id="display-phone">+60 12-454 2805</span></span><span class="call-arrow">↗</span></a><a class="call-card secondary" href="tel:+60198765432"><span class="phone-icon">✚</span><span><small>CAMPUS ASSISTANCE</small><b>Call UPNM Security</b><span>+60 19-876 5432 · Provided number</span></span><span class="call-arrow">↗</span></a><div class="urgent-note"><span>!</span><p><b>In a life-threatening emergency</b><br>Call <a href="tel:999">999</a> for Malaysian emergency services.</p></div></aside></div><div class="notice"><span class="notice-icon">◇</span><p><strong>Only what matters. When it matters.</strong><br>This view keeps essential emergency details easy to find. No app needed to view this page.</p><span class="notice-mark">Quick-ID / CARE, CONNECTED</span></div></section>
-<section id="student-view" class="view" hidden><div class="section-heading"><div><span class="eyebrow">YOUR DETAILS / 02</span><h2>Your emergency profile</h2></div></div><div class="editor-layout"><form id="profile-form" class="profile-card">
-<h3>Keep your information current.</h3>
-<p class="form-note">Sign in to manage your emergency profile securely.</p>
+    <span class="public-badge">● Responder access</span>
+  </div>
 
-<div class="form-grid">
-<label>Email address
-<input name="email" type="email" autocomplete="username">
-</label>
+  <div class="dashboard">
 
-<label>Password
-<input name="password" type="password" autocomplete="current-password"></label>
-<div class="form-grid">
-<label>Email address
-<input name="email" type="email" required autocomplete="username">
-</label>
+    <article class="profile-card responder-profile">
+      <div class="card-top">
+        <span class="mini-label">PERSONAL IDENTIFICATION</span>
+        <span class="demo-pill" id="profile-state">Loading profile</span>
+      </div>
 
-<label>Password
-<input name="password" type="password" required autocomplete="current-password">
-</label>
-</div>
+      <div class="person">
+        <div class="avatar" id="initials">—</div>
+        <div>
+          <h2 id="display-name">Loading profile...</h2>
+          <p>QUICK-ID PROFILE HOLDER</p>
+        </div>
+      </div>
 
-<button class="solid-button" id="login-button" type="button">
-  Sign in
-</button>
+      <div class="medical-grid">
+        <div class="allergy-box">
+          <span class="mini-label">ALLERGY INFORMATION</span>
+          <strong id="display-allergies">Loading...</strong>
+          <small>Confirm information before treatment.</small>
+        </div>
+      </div>
 
-<p id="login-status" role="status"></p>
+      <div class="profile-foot">
+        <span>ⓘ</span>
+        <p>Information is provided by the profile holder. Always confirm details where possible.</p>
+      </div>
+    </article>
 
-<div class="form-grid"><label>Full name<input name="name" required maxlength="200" autocomplete="name"></label><label>Allergies<input name="allergies" maxlength="200" placeholder="List allergies or enter None known"></label><label>Contact name or relationship<input name="contact" required maxlength="200"></label><label>Emergency contact phone<input name="phone" type="tel" required maxlength="25" pattern="[+0-9 \(\)\-]{7,25}" autocomplete="tel"></label></div><label>
-  <input type="checkbox" name="is_public">
-  I agree to share my emergency profile with responders through my Quick-ID link.
-</label>
-<p id="save-status" role="status"></p><button class="solid-button" id="save-button" type="submit">Save emergency profile <span>↗</span></button></form><aside class="editor-note"><span class="large-cross">+</span><h3>A minute now.<br>A difference later.</h3><p>Use a contact who knows you and can respond in an emergency. Check your details regularly.</p><p>This site does not verify medical details. Blood type must be clinically confirmed before treatment.</p></aside></div></section>
-<section id="hardware-view" class="view" hidden><div class="section-heading"><div><span class="eyebrow">TRY THE CONNECTION / 03</span><h2>One tap brings it together.</h2></div><span class="public-badge">Interactive demonstration</span></div><p class="sim-description">Choose a Quick-ID wearable to simulate opening the responder profile. No NFC hardware is required.</p><div class="products"><button data-product="Wristband" class="product"><span class="product-drawing band"><i></i></span><span class="mini-label">ALWAYS WITH YOU</span><h3>NFC Wristband</h3><span>RM19.90</span><b>Simulate a tap ↗</b></button><button data-product="Keychain" class="product"><span class="product-drawing keychain"><i>+</i></span><span class="mini-label">ON YOUR EVERYDAY ESSENTIALS</span><h3>NFC Keychain</h3><span>RM15.90</span><b>Simulate a tap ↗</b></button><button data-product="Lanyard" class="product"><span class="product-drawing lanyard"><i>+</i></span><span class="mini-label">CAMPUS READY</span><h3>NFC Lanyard</h3><span>RM22.90</span><b>Simulate a tap ↗</b></button></div><p id="sim-status" role="status"></p></section>
-<section id="how-it-works" class="how"><div><span class="eyebrow">SIMPLE BY DESIGN</span><h2>From a tap to the<br>information that matters.</h2></div><ol><li><span>01</span><div><h3>Keep your details ready</h3><p>Add your medical alerts and emergency contact in the student portal.</p></div></li><li><span>02</span><div><h3>Explore the connection</h3><p>Try a wearable in the NFC simulator to see the responder view open.</p></div></li><li><span>03</span><div><h3>Reach someone who can help</h3><p>Use the call buttons to contact someone directly from your phone.</p></div></li></ol></section>
-</main><footer><a class="brand" href="#responder"><span class="brand-icon">+</span>Quick<span class="brand-light">-ID</span></a><p>A small connection. A meaningful difference.</p><span>Made for moments that matter.</span></footer><div id="toast" role="status" hidden></div>
-</body></html>
+    <aside class="contacts-card">
+      <span class="eyebrow">EMERGENCY CONTACT</span>
+      <h2>Reach someone who can help.</h2>
+      <p>Contact the person nominated by the profile holder.</p>
+
+      <a class="call-card primary" id="btn-call-1" aria-disabled="true">
+        <span class="phone-icon">↗</span>
+        <span>
+          <small>PRIMARY EMERGENCY CONTACT</small>
+          <b id="contact-label">Contact unavailable</b>
+          <span id="display-phone">Not available</span>
+        </span>
+        <span class="call-arrow">↗</span>
+      </a>
+
+      <div class="urgent-note">
+        <span>!</span>
+        <p>
+          <b>In a life-threatening emergency</b><br>
+          Call <a href="tel:999">999</a> in Malaysia.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="notice">
+    <span class="notice-icon">◇</span>
+    <p>
+      <strong>Care, connected.</strong><br>
+      Quick-ID provides convenient access to emergency information. It does not replace professional medical assessment.
+    </p>
+    <span class="notice-mark">QUICK-ID / CARE</span>
+  </div>
+
+</section>
+
+
+<!-- STUDENT PORTAL -->
+<section id="student-view" class="view student-view" hidden>
+
+  <div class="student-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="student-sidebar">
+
+      <div class="sidebar-heading">
+        <span class="sidebar-icon">+</span>
+        <div>
+          <strong>Quick-ID</strong>
+          <small>STUDENT PORTAL</small>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">WORKSPACE</div>
+
+      <a href="#student-dashboard" class="sidebar-link active">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a href="#profile-form" class="sidebar-link">
+        <span>♙</span> My profile
+      </a>
+
+      <a href="#how-it-works" class="sidebar-link">
+        <span>ⓘ</span> How it works
+      </a>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help-icon">?</div>
+        <strong>Need assistance?</strong>
+        <p>Keep your emergency details accurate and up to date.</p>
+      </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <div class="student-content" id="student-dashboard">
+
+      <div class="dashboard-topbar">
+        <div>
+          <span class="eyebrow">YOUR WORKSPACE</span>
+          <h1>Student <em>dashboard</em></h1>
+          <p>Manage your emergency information in one place.</p>
+        </div>
+        <span class="account-badge">● Account portal</span>
+      </div>
+
+
+      <!-- OVERVIEW CARDS -->
+      <div class="overview-grid">
+
+        <article class="overview-card">
+          <span class="overview-icon blue">♙</span>
+          <span class="mini-label">PROFILE MANAGEMENT</span>
+          <h3>Your information</h3>
+          <p>Keep your personal details current.</p>
+        </article>
+
+        <article class="overview-card">
+          <span class="overview-icon green">✚</span>
+          <span class="mini-label">EMERGENCY SUPPORT</span>
+          <h3>Emergency contact</h3>
+          <p>Make sure someone can be reached when needed.</p>
+        </article>
+
+        <article class="overview-card">
+          <span class="overview-icon orange">◎</span>
+          <span class="mini-label">NFC CONNECTION</span>
+          <h3>Quick access</h3>
+          <p>Your Quick-ID link connects to your responder page.</p>
+        </article>
+
+      </div>
+
+
+      <!-- PROFILE EDITOR -->
+      <div class="content-heading" id="profile-editor">
+        <div>
+          <span class="eyebrow">ACCOUNT SETTINGS</span>
+          <h2>Manage your profile</h2>
+          <p>Sign in and update your emergency information.</p>
+        </div>
+      </div>
+
+
+      <div class="editor-layout">
+
+        <form id="profile-form" class="profile-card">
+
+          <div class="form-card-heading">
+            <div>
+              <span class="mini-label">YOUR QUICK-ID ACCOUNT</span>
+              <h3>Personal information</h3>
+            </div>
+            <span class="form-status-icon">✎</span>
+          </div>
+
+          <p class="form-note">
+            Sign in using your registered email and password to manage your profile.
+          </p>
+
+          <div class="form-divider"></div>
+
+          <h4 class="form-section-title">Account access</h4>
+
+          <div class="form-grid">
+
+            <label>Email address
+              <input name="email" type="email" required autocomplete="username" placeholder="Enter your email">
+            </label>
+
+            <label>Password
+              <input name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+            </label>
+
+          </div>
+
+          <div class="form-divider"></div>
+
+          <h4 class="form-section-title">Emergency details</h4>
+
+          <div class="form-grid">
+
+            <label>Full name
+              <input name="name" required maxlength="200" autocomplete="name" placeholder="Enter your full name">
+            </label>
+
+            <label>Allergies
+              <input name="allergies" maxlength="200" placeholder="List allergies or enter None known">
+            </label>
+
+            <label>Emergency contact name
+              <input name="contact" required maxlength="200" placeholder="Name or relationship">
+            </label>
+
+            <label>Emergency contact phone
+              <input name="phone" type="tel" required maxlength="25" pattern="[+0-9 \(\)\-]{7,25}" autocomplete="tel" placeholder="+60 12 345 6789">
+            </label>
+
+          </div>
+
+          <div class="consent-box">
+            <label class="consent-label">
+              <input type="checkbox" name="is_public">
+              <span>
+                <strong>Public responder access</strong>
+                <small>I agree to share my emergency profile with responders through my Quick-ID link.</small>
+              </span>
+            </label>
+          </div>
+
+          <p id="save-status" role="status"></p>
+
+          <button class="solid-button" id="save-button" type="submit">
+            Save emergency profile <span>↗</span>
+          </button>
+
+        </form>
+
+
+        <!-- SIDE INFORMATION -->
+        <aside class="editor-note">
+
+          <span class="large-cross">+</span>
+
+          <span class="eyebrow">WHY IT MATTERS</span>
+
+          <h3>A little preparation can make a difference.</h3>
+
+          <p>
+            Your Quick-ID profile helps make important emergency information easier to access when needed.
+          </p>
+
+          <div class="note-divider"></div>
+
+          <div class="note-point">
+            <span>01</span>
+            <div>
+              <strong>Keep it updated</strong>
+              <p>Review your contact and medical information regularly.</p>
+            </div>
+          </div>
+
+          <div class="note-point">
+            <span>02</span>
+            <div>
+              <strong>Choose a trusted contact</strong>
+              <p>Use someone who knows you and can be reached when needed.</p>
+            </div>
+          </div>
+
+          <div class="note-point">
+            <span>03</span>
+            <div>
+              <strong>Control your sharing</strong>
+              <p>Enable public access only when you consent to sharing your profile.</p>
+            </div>
+          </div>
+
+          <p class="privacy-note">
+            Quick-ID does not independently verify medical information. Use accurate details and share only information you consent to disclose.
+          </p>
+
+        </aside>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- NFC SIMULATOR -->
+<section id="hardware-view" class="view hardware-view" hidden>
+
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">PRODUCT DEMONSTRATION</span>
+      <h1>Explore the <em>wearables.</em></h1>
+      <p>Choose a wearable to simulate opening a responder profile.</p>
+    </div>
+    <span class="public-badge">Interactive demo</span>
+  </div>
+
+  <div class="products">
+
+    <button data-product="Wristband" class="product">
+      <span class="product-drawing band"><i></i></span>
+      <span class="mini-label">ALWAYS WITH YOU</span>
+      <h3>NFC Wristband</h3>
+      <span>RM19.90</span>
+      <b>Simulate a tap ↗</b>
+    </button>
+
+    <button data-product="Keychain" class="product">
+      <span class="product-drawing keychain"><i>+</i></span>
+      <span class="mini-label">EVERYDAY ESSENTIAL</span>
+      <h3>NFC Keychain</h3>
+      <span>RM15.90</span>
+      <b>Simulate a tap ↗</b>
+    </button>
+
+    <button data-product="Lanyard" class="product">
+      <span class="product-drawing lanyard"><i>+</i></span>
+      <span class="mini-label">CAMPUS READY</span>
+      <h3>NFC Lanyard</h3>
+      <span>RM22.90</span>
+      <b>Simulate a tap ↗</b>
+    </button>
+
+  </div>
+
+  <p id="sim-status" role="status"></p>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="how">
+
+  <div>
+    <span class="eyebrow">SIMPLE BY DESIGN</span>
+    <h2>From a tap to the information that matters.</h2>
+  </div>
+
+  <ol>
+    <li>
+      <span>01</span>
+      <div>
+        <h3>Create your profile</h3>
+        <p>Add your emergency information and nominated contact.</p>
+      </div>
+    </li>
+
+    <li>
+      <span>02</span>
+      <div>
+        <h3>Connect your wearable</h3>
+        <p>Link your Quick-ID NFC wearable to your responder page.</p>
+      </div>
+    </li>
+
+    <li>
+      <span>03</span>
+      <div>
+        <h3>Access essential information</h3>
+        <p>A compatible phone can open the responder page through the NFC link.</p>
+      </div>
+    </li>
+  </ol>
+
+</section>
+
+</main>
+
+
+<footer>
+  <a class="brand" href="#student">
+    <span class="brand-icon">+</span>
+    Quick<span class="brand-light">-ID</span>
+  </a>
+
+  <p>A small connection. A meaningful difference.</p>
+  <span>QUICK-ID / CARE, CONNECTED</span>
+</footer>
+
+<div id="toast" role="status" hidden></div>
+
+</body>
+</html>
