@@ -123,6 +123,7 @@ if (publicId) {
 async function loadProfile() {
   const button = document.querySelector('#save-button');
   button.disabled = true;
+profileReady = false;
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -162,13 +163,15 @@ if (data) {
       status.textContent = 'No profile saved yet. Complete the form to create one.';
     }
 
-  } catch (error) {
+ } catch (error) {
     status.textContent = error.message;
     status.className = 'error';
- 
+  } finally {
+    button.disabled = !profileReady;
+  }
 }
-document.querySelector('#login-button').addEventListener('click', async () => {
-  const email = form.elements['email'].value;
+
+document.querySelector('#login-button').addEventListener('click', async () => {  const email = form.elements['email'].value;
   const password = form.elements['password'].value;
 
   const loginStatus = document.querySelector('#login-status');
