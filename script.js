@@ -1,137 +1,71 @@
 const SUPABASE_URL = 'https://yqkoncnbbwzldhazhpin.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_11p6-ziDdXZ2M7tNm9sMdQ_tj-Nnldf';
 
-// IMPORTANT: Replace this placeholder with your existing publishable key.
-const SUPABASE_KEY = 'sb_publishable_ldK7RG3a9siciRvCGauDLw_4mm04tJz';
-
-window.quickIdSupabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+window.quickIdSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const form = document.querySelector('#profile-form');
-const status = document.querySelector('#save-status');
-const saveButton = document.querySelector('#save-button');
+const profileFields = ['name', 'allergies', 'contact', 'phone', 'is_public'];
 
-const hasResponderId = new URLSearchParams(
-  window.location.search
-).has('id');
-
-
-// ----------------------------------
-// PAGE NAVIGATION
-// ----------------------------------
-
-function switchTab(tab) {
-  if (!['responder', 'student', 'hardware'].includes(tab)) {
-    tab = 'student';
-  }
-
-  document.querySelectorAll('.view').forEach(view => {
-    view.hidden = view.id !== `${tab}-view`;
+function setProfileAccess(enabled) {
+  profileFields.forEach(field => {
+    form.elements[field].disabled = !enabled;
   });
+
+  document.querySelector('#save-button').disabled = !enabled;
 }
-
-function getPageFromHash() {
-  const page = location.hash.slice(1);
-
-  if (['responder', 'student', 'hardware'].includes(page)) {
-    return page;
-  }
-
-  return 'student';
+const status = document.querySelector('#save-status');
+function switchTab(tab, scroll = false) {
+  if (!['responder','student','hardware'].includes(tab)) tab = 'responder';
+  document.querySelectorAll('.view').forEach(view => view.hidden = view.id !== `${tab}-view`);
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle('active',active);
+    if(active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
+  });
+  if(scroll) document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});
 }
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{location.hash=button.dataset.tab;}));
+const hasResponderId = new URLSearchParams(window.location.search).has('id');
 
-function updatePage() {
+window.addEventListener('hashchange', () => {
   if (hasResponderId) {
     switchTab('responder');
     return;
   }
 
-  if (location.hash === '#how-it-works') return;
-
-  switchTab(getPageFromHash());
-}
-
-window.addEventListener('hashchange', updatePage);
+  if (location.hash !== '#how-it-works') {
+    switchTab(location.hash.slice(1));
+  }
+});
 
 if (hasResponderId) {
   switchTab('responder');
 } else {
-  updatePage();
+  switchTab(location.hash.slice(1));
 }
-
-
-// ----------------------------------
-// RESPONDER VIEW
-// ----------------------------------
-
-function showUnavailable() {
-  document.querySelector('#display-name').textContent =
-    'Profile unavailable';
-
-  document.querySelector('#display-allergies').textContent =
-    'Not available';
-
-  document.querySelector('#display-phone').textContent =
-    'Not available';
-
-  document.querySelector('#contact-label').textContent =
-    'Emergency contact unavailable';
-
-  const callButton = document.querySelector('#btn-call-1');
-
-  callButton.removeAttribute('href');
-  callButton.setAttribute('aria-disabled', 'true');
-
-  document.querySelector('#initials').textContent = '—';
-
-  document.querySelector('#profile-state').textContent =
-    'Private or unavailable';
-}
-
-
-function render(profile) {
-  document.querySelector('#display-name').textContent =
-    profile.display_name || 'Profile holder';
-
-  document.querySelector('#display-allergies').textContent =
-    profile.allergies || 'None provided';
-
-  document.querySelector('#display-phone').textContent =
-    profile.contact_phone || 'Not provided';
-
-  document.querySelector('#contact-label').textContent =
-    `Call ${profile.contact_name || 'Emergency contact'}`;
-
-  const phone = (profile.contact_phone || '')
-    .replace(/[^+\d]/g, '');
-
-  const callButton = document.querySelector('#btn-call-1');
-
-  if (phone) {
-    callButton.href = `tel:${phone}`;
-    callButton.removeAttribute('aria-disabled');
-  } else {
-    callButton.removeAttribute('href');
-    callButton.setAttribute('aria-disabled', 'true');
-  }
-
-  document.querySelector('#initials').textContent =
-    (profile.display_name || 'Q I')
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(word => word[0])
-      .join('')
-      .toUpperCase();
-
-  document.querySelector('#profile-state').textContent =
-    'Saved profile';
-}
-
-
 async function loadPublicProfile() {
   const params = new URLSearchParams(window.location.search);
   const publicId = params.get('id');
+if (publicId) {
+  switchTab('responder');
+
+  document.querySelectorAll('.tabs').forEach(el => {
+    el.hidden = true;
+  });
+
+  document.querySelectorAll('.view').forEach(el => {
+    el.hidden = el.id !== 'responder-view';
+  });
+}
+
+  function showUnavailable() {
+    document.querySelector('#display-name').textContent = 'Profile unavailable';
+    document.querySelector('#display-allergies').textContent = 'Not available';
+    document.querySelector('#display-phone').textContent = 'Not available';
+    document.querySelector('#contact-label').textContent = 'Emergency contact unavailable';
+    document.querySelector('#btn-call-1').removeAttribute('href');
+    document.querySelector('#initials').textContent = '—';
+    document.querySelector('#profile-state').textContent = 'Private profile';
+  }
 
   if (!publicId) {
     showUnavailable();
@@ -144,7 +78,11 @@ async function loadPublicProfile() {
         profile_uuid: publicId
       });
 
-    if (error) throw error;
+    if (error) {
+      console.error('Public profile error:', error);
+      showUnavailable();
+      return;
+    }
 
     if (!data || data.length === 0) {
       showUnavailable();
@@ -154,18 +92,37 @@ async function loadPublicProfile() {
     render(data[0]);
 
   } catch (error) {
-    console.error('Public profile error:', error);
+    console.error('Profile loading error:', error);
     showUnavailable();
   }
-}
+}function render(profile) {
+  document.querySelector('#display-name').textContent = profile.display_name || 'Profile holder';
 
+  document.querySelector('#display-allergies').textContent =
+    profile.allergies || 'None provided';
 
-// ----------------------------------
-// STUDENT PROFILE LOADING
-// ----------------------------------
+  document.querySelector('#display-phone').textContent =
+    profile.contact_phone || 'Not provided';
 
+  document.querySelector('#contact-label').textContent =
+    `Call ${profile.contact_name || 'Emergency contact'}`;
+
+  document.querySelector('#btn-call-1').href =
+    `tel:${(profile.contact_phone || '').replace(/[^+\d]/g, '')}`;
+
+  document.querySelector('#initials').textContent =
+    (profile.display_name || 'Q I')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word[0])
+      .join('')
+      .toUpperCase();
+
+  document.querySelector('#profile-state').textContent = 'Saved profile';
+}let profileReady = false;
 async function loadProfile() {
-  saveButton.disabled = true;
+  const button = document.querySelector('#save-button');
+  button.disabled = true;
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -174,85 +131,95 @@ async function loadProfile() {
     if (sessionError) throw sessionError;
 
     if (!sessionData.session) {
-      status.textContent =
-        'Sign in using your email and password to manage your profile.';
+  setProfileAccess(false);
+  status.textContent = 'Please sign in using your email and password.';
+  status.className = 'error';
+  return;
+}
 
-      return;
-    }
+setProfileAccess(true);
 
     const user = sessionData.session.user;
 
-    const { data, error } = await window.quickIdSupabase
-      .from('emergency_profiles')
-      .select('*')
-      .eq('owner_id', user.id)
-      .maybeSingle();
+const { data, error } = await window.quickIdSupabase
+  .from('emergency_profiles')
+  .select('*')
+  .eq('owner_id', user.id)
+  .maybeSingle();
 
     if (error) throw error;
 
-    if (data) {
-      form.elements['name'].value = data.display_name || '';
-      form.elements['contact'].value = data.contact_name || '';
-      form.elements['phone'].value = data.contact_phone || '';
-      form.elements['allergies'].value = data.allergies || '';
+if (data) {
+  form.elements['name'].value = data.display_name || '';
+  form.elements['contact'].value = data.contact_name || '';
+  form.elements['phone'].value = data.contact_phone || '';
+  form.elements['allergies'].value = data.allergies || '';
 
-      form.elements['is_public'].checked =
-        data.is_public === true;
-
-      status.textContent =
-        'Your saved profile has been loaded.';
-
-    } else {
-      status.textContent =
-        'No profile saved yet. Complete the form to create one.';
+  profileReady = true;
+  status.textContent = 'Your saved profile has been loaded.';
+} else {
+      profileReady = true;
+      status.textContent = 'No profile saved yet. Complete the form to create one.';
     }
 
   } catch (error) {
-    console.error('Profile loading error:', error);
     status.textContent = error.message;
     status.className = 'error';
-
-  } finally {
-    saveButton.disabled = false;
-  }
+ 
 }
+document.querySelector('#login-button').addEventListener('click', async () => {
+  const email = form.elements['email'].value;
+  const password = form.elements['password'].value;
 
+  const loginStatus = document.querySelector('#login-status');
+  loginStatus.textContent = 'Signing in...';
+  try {
+    const { error } = await window.quickIdSupabase.auth.signInWithPassword({
+      email,
+      password
+    });
 
-// ----------------------------------
-// SAVE STUDENT PROFILE
-// ----------------------------------
+    if (error) throw error;
 
+    loginStatus.textContent = 'Login successful!';
+    await loadProfile();
+
+  } catch (error) {
+  setProfileAccess(false);
+  loginStatus.textContent = error.message;
+}
+});
+setProfileAccess(false);
+loadProfile();
+
+loadPublicProfile();
 form.addEventListener('submit', async event => {
   event.preventDefault();
 
-  saveButton.disabled = true;
-  saveButton.textContent = 'Saving profile...';
+  const button = document.querySelector('#save-button');
+  button.disabled = true;
+  button.textContent = 'Saving profile…';
 
   status.className = '';
-  status.textContent = 'Signing in and saving your profile...';
+  status.textContent = 'Signing in and saving your profile…';
 
   try {
     const formData = new FormData(form);
 
-    const email = formData.get('email');
-    const password = formData.get('password');
+    const { data: sessionData, error: sessionError } =
+  await window.quickIdSupabase.auth.getSession();
 
-    const { data: loginData, error: loginError } =
-      await window.quickIdSupabase.auth.signInWithPassword({
-        email,
-        password
-      });
+if (sessionError) throw sessionError;
 
-    if (loginError) throw loginError;
+if (!sessionData.session) {
+  throw new Error('Please sign in before saving your profile.');
+}
 
-    const user = loginData.user;
-
-    const { data: existing, error: findError } =
-      await window.quickIdSupabase
-        .from('emergency_profiles')
-        .select('id')
-        .eq('owner_id', user.id)
-        .maybeSingle();
+const user = sessionData.session.user;    const { data: existing, error: findError } = await window.quickIdSupabase
+      .from('emergency_profiles')
+      .select('id')
+      .eq('owner_id', user.id)
+      .maybeSingle();
 
     if (findError) throw findError;
 
@@ -269,14 +236,12 @@ form.addEventListener('submit', async event => {
     let saveResult;
 
     if (existing) {
-      // Preserve the existing public ID for the NFC link.
       delete profile.public_id;
 
       saveResult = await window.quickIdSupabase
         .from('emergency_profiles')
         .update(profile)
         .eq('owner_id', user.id);
-
     } else {
       saveResult = await window.quickIdSupabase
         .from('emergency_profiles')
@@ -285,104 +250,50 @@ form.addEventListener('submit', async event => {
 
     if (saveResult.error) throw saveResult.error;
 
-    const { data: savedProfile, error: reloadError } =
-      await window.quickIdSupabase
-        .from('emergency_profiles')
-        .select('*')
-        .eq('owner_id', user.id)
-        .single();
+    const { data: savedProfile, error: reloadError } = await window.quickIdSupabase
+      .from('emergency_profiles')
+      .select('*')
+      .eq('owner_id', user.id)
+      .single();
 
     if (reloadError) throw reloadError;
 
-    form.elements['name'].value =
-      savedProfile.display_name || '';
-
-    form.elements['contact'].value =
-      savedProfile.contact_name || '';
-
-    form.elements['phone'].value =
-      savedProfile.contact_phone || '';
-
-    form.elements['allergies'].value =
-      savedProfile.allergies || '';
-
-    form.elements['is_public'].checked =
-      savedProfile.is_public === true;
-
+    form.elements['name'].value = savedProfile.display_name || '';
+form.elements['contact'].value = savedProfile.contact_name || '';
+form.elements['phone'].value = savedProfile.contact_phone || '';
+form.elements['allergies'].value = savedProfile.allergies || '';
+await loadPublicProfile();
     status.textContent = 'Profile saved successfully.';
     status.className = '';
 
     const toast = document.querySelector('#toast');
-
-    toast.textContent =
-      'Your emergency profile has been saved.';
-
+    toast.textContent = 'Your emergency profile has been saved.';
     toast.hidden = false;
 
-    setTimeout(() => {
-      toast.hidden = true;
-    }, 4000);
+    setTimeout(() => toast.hidden = true, 4000);
+
+    profileReady = true;
+
+    location.hash = 'responder';
+    switchTab('responder', true);
 
   } catch (error) {
-    console.error('Save profile error:', error);
     status.textContent = error.message;
     status.className = 'error';
-
   } finally {
-    saveButton.disabled = false;
-    saveButton.textContent = 'Save emergency profile ↗';
+    button.disabled = false;
+    button.textContent = 'Save emergency profile ↗️';
   }
 });
-
-
-// ----------------------------------
-// NFC SIMULATOR
-// ----------------------------------
-
 let simTimer;
-
-document.querySelectorAll('[data-product]').forEach(button => {
-
-  button.addEventListener('click', () => {
-
-    clearTimeout(simTimer);
-
-    document.querySelectorAll('[data-product]').forEach(product => {
-      product.disabled = true;
-    });
-
-    const output = document.querySelector('#sim-status');
-
-    output.textContent =
-      `Simulated ${button.dataset.product} detected. Opening responder view...`;
-
-    simTimer = setTimeout(() => {
-
-      location.hash = 'responder';
-
-      switchTab('responder');
-
-      output.textContent =
-        'Simulation complete. Choose another wearable to try again.';
-
-      document.querySelectorAll('[data-product]').forEach(product => {
-        product.disabled = false;
-      });
-
-    }, 1100);
-
-  });
-
-});
-
-
-// ----------------------------------
-// INITIALISE
-// ----------------------------------
-
-if (hasResponderId) {
-  loadPublicProfile();
-} else {
-  showUnavailable();
-  loadProfile();
-}
+document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{
+  clearTimeout(simTimer);
+  document.querySelectorAll('[data-product]').forEach(product=>product.disabled=true);
+  const output=document.querySelector('#sim-status');
+  output.textContent=`Simulated ${button.dataset.product} detected. Opening emergency profile…`;
+  simTimer=setTimeout(()=>{
+    location.hash='responder';switchTab('responder',true);
+    output.textContent='Simulation complete. Choose another wearable to try again.';
+    document.querySelectorAll('[data-product]').forEach(product=>product.disabled=false);
+  },1100);
+}));
